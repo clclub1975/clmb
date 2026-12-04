@@ -1,10 +1,10 @@
-<!-- v4.23: 2x2 레이아웃 기준 1번(correct.html)·3번(articles.html) 링크 수정 및 구글 시트 CSV·localStorage 기반 패스워드 접근 제어 통합 -->
+<!-- v4.24: 4번 카드 HOME2/yearcalendar.html 연동, 한 화면 맞춤 컴팩트 레이아웃 조정 및 구글 시트 CSV·localStorage 패스워드 기능 통합 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>촛불회 50년사 아카이브 v4.23</title>
+    <title>촛불회 50년사 아카이브 v4.24</title>
     <style>
         :root {
             --primary-color: #8b0000;
@@ -27,32 +27,23 @@
             word-break: keep-all;
             word-wrap: break-word;
         }
-        .dev-meta-bar {
-            background-color: #1a252f;
-            color: #f1c40f;
-            text-align: center;
-            padding: 8px 15px;
-            font-size: 0.85rem;
-            font-family: monospace;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
         header {
             background: linear-gradient(135deg, #2c3e50, #1a252f);
             color: white;
             text-align: center;
-            padding: 50px 20px;
+            padding: 24px 20px 38px 20px;
             box-shadow: inset 0 -3px 0 var(--primary-color);
         }
         .header-title-area {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 10px;
+            margin-bottom: 6px;
         }
         header h1 {
-            font-size: 2.2rem;
+            font-size: 1.9rem;
             margin: 0;
             font-weight: 700;
             letter-spacing: -0.5px;
@@ -68,31 +59,34 @@
         .version-tag {
             background-color: var(--primary-color);
             color: white;
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 12px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 600;
         }
         header p {
-            font-size: 1.05rem;
+            font-size: 0.95rem;
             color: #bdc3c7;
             margin: 0;
         }
         main {
-            max-width: 1000px;
+            max-width: 960px;
             width: 90%;
-            margin: -30px auto 40px auto;
+            margin: -22px auto 20px auto;
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
         .notice-card {
             background: var(--card-bg);
             border-radius: 12px;
-            padding: 20px 25px;
+            padding: 14px 20px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
-            margin-bottom: 30px;
+            margin-bottom: 18px;
             border-left: 4px solid var(--primary-color);
-            font-size: 0.95rem;
-            line-height: 1.6;
+            font-size: 0.9rem;
+            line-height: 1.5;
         }
         .notice-card strong {
             color: var(--primary-color);
@@ -101,12 +95,12 @@
         .menu-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            gap: 16px;
         }
         .menu-card {
             background: var(--card-bg);
             border-radius: 12px;
-            padding: 30px 20px;
+            padding: 20px 18px;
             text-align: center;
             text-decoration: none;
             color: inherit;
@@ -119,21 +113,21 @@
             align-items: center;
         }
         .menu-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
             border-color: var(--primary-color);
         }
         .menu-card .icon {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
+            font-size: 2rem;
+            margin-bottom: 8px;
         }
         .menu-card h2 {
-            font-size: 1.2rem;
-            margin: 0 0 8px 0;
+            font-size: 1.12rem;
+            margin: 0 0 6px 0;
             color: var(--text-main);
         }
         .menu-card p {
-            font-size: 0.85rem;
+            font-size: 0.83rem;
             color: var(--text-muted);
             margin: 0;
             line-height: 1.4;
@@ -143,8 +137,8 @@
         }
         footer {
             text-align: center;
-            padding: 30px;
-            font-size: 0.85rem;
+            padding: 16px 20px;
+            font-size: 0.82rem;
             color: var(--text-muted);
             background-color: #ffffff;
             border-top: 1px solid var(--border-color);
@@ -218,40 +212,52 @@
         }
         @media (max-width: 768px) {
             header {
-                padding: 40px 15px;
+                padding: 20px 15px 30px 15px;
             }
             header h1 {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
+            }
+            header p {
+                font-size: 0.85rem;
             }
             .header-title-area {
                 flex-direction: column;
-                gap: 5px;
+                gap: 4px;
             }
             main {
-                width: 95%;
-                margin-top: -20px;
+                width: 94%;
+                margin: -18px auto 16px auto;
+            }
+            .notice-card {
+                padding: 12px 14px;
+                margin-bottom: 14px;
+                font-size: 0.82rem;
             }
             .menu-grid {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 12px;
+                gap: 10px;
             }
             .menu-card {
-                padding: 20px 12px;
+                padding: 16px 10px;
             }
             .menu-card .icon {
-                font-size: 2rem;
-                margin-bottom: 10px;
-            }
-            .menu-card h2 {
-                font-size: 1rem;
+                font-size: 1.7rem;
                 margin-bottom: 6px;
             }
+            .menu-card h2 {
+                font-size: 0.95rem;
+                margin-bottom: 4px;
+            }
             .menu-card p {
-                font-size: 0.78rem;
-                line-height: 1.35;
+                font-size: 0.74rem;
+                line-height: 1.3;
             }
             .mobile-br {
                 display: inline;
+            }
+            footer {
+                padding: 12px 15px;
+                font-size: 0.78rem;
             }
         }
     </style>
@@ -269,14 +275,10 @@
         </div>
     </div>
 
-    <div class="dev-meta-bar">
-        <!-- v4.23: 2x2 레이아웃 기준 1번(correct.html)·3번(articles.html) 링크 수정 및 구글 시트 CSV·localStorage 기반 패스워드 접근 제어 통합 -->
-    </div>
-
     <header>
         <div class="header-title-area">
             <h1><a href="HOME2/process.html" title="작업 프로세스로 이동">🕯️</a> 촛불회 50년사 아카이브</h1>
-            <span class="version-tag">v4.23</span>
+            <span class="version-tag">v4.24</span>
         </div>
         <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
     </header>
@@ -296,7 +298,7 @@
 
             <a href="HOME2/history.html" class="menu-card">
                 <div class="icon">📜</div>
-                <h2>촛불회 연혁 살펴보기</h2>
+                <h2>회보에서 살펴보는 촛불회 연혁</h2>
                 <p>1975년부터 반세기 동안 이어져 온 촛불회의 주요 역사적 발자취를 돌아봅니다.</p>
             </a>
 
@@ -306,9 +308,9 @@
                 <p>회원들의 손으로 직접 써 내려간 진솔한 기고문과 감동의 전문을 열람합니다.</p>
             </a>
 
-            <a href="HOME2/calendar50.html" class="menu-card">
+            <a href="HOME2/yearcalendar.html" class="menu-card">
                 <div class="icon">📅</div>
-                <h2>촛불회 50년 캘린더</h2>
+                <h2>촛불회 Year Calendar</h2>
                 <p>1975년부터 이어온 촛불회의 주요 행사와 일정을 연도별 달력으로 확인합니다.</p>
             </a>
         </div>
