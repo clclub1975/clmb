@@ -1,10 +1,10 @@
-<!-- v1.4: 상단 페이지 제목(헤더) 중앙 정렬 및 세 번째 열 제목을 '조직/이벤트'로 변경 -->
+<!-- v1.5: 시트 열 순서 변경(B열: 조직/이벤트, C열: 봉사)에 맞춰 테이블 헤더 및 CSV 매핑 수정 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>촛불회 Year Calendar v1.4</title>
+  <title>촛불회 Year Calendar v1.5</title>
   <style>
     :root {
       --primary-color: #8b0000;
@@ -117,8 +117,8 @@
 
     /* PC 화면 열 너비 비율 */
     th.col-year, td.col-year { width: 84px; }
-    th.col-service, td.col-service { width: auto; }
     th.col-org, td.col-org { width: auto; }
+    th.col-service, td.col-service { width: auto; }
     th.col-person, td.col-person { width: auto; }
 
     tbody td {
@@ -214,15 +214,15 @@
       <a href="../index.html" class="btn-back">← 메인으로 돌아가기</a>
     </div>
 
-    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.4</span></h1>
+    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.5</span></h1>
 
     <div class="table-container">
       <table>
         <thead>
           <tr>
             <th class="col-year">year</th>
-            <th class="col-service">봉사</th>
             <th class="col-org">조직/이벤트</th>
+            <th class="col-service">봉사</th>
             <th class="col-person">인물</th>
           </tr>
         </thead>
@@ -304,8 +304,8 @@
           const yearNum = parseInt((cols[0] || "").replace(/^\uFEFF/, ""), 10);
           if (!isNaN(yearNum)) {
             yearMap.set(yearNum, {
-              service: cols[1] || "",
-              org: cols[2] || "",
+              org: cols[1] || "",
+              service: cols[2] || "",
               person: cols[3] || ""
             });
           }
@@ -316,13 +316,13 @@
 
       const rowsHtml = [];
       for (let y = START_YEAR; y <= END_YEAR; y++) {
-        const entry = yearMap.get(y) || { service: "", org: "", person: "" };
-        const hasRecord = Boolean(entry.service || entry.org || entry.person);
+        const entry = yearMap.get(y) || { org: "", service: "", person: "" };
+        const hasRecord = Boolean(entry.org || entry.service || entry.person);
         rowsHtml.push(`
           <tr class="${hasRecord ? 'has-record' : ''}">
             <td class="col-year">${y}</td>
-            <td class="col-service">${escapeHtml(entry.service)}</td>
             <td class="col-org">${escapeHtml(entry.org)}</td>
+            <td class="col-service">${escapeHtml(entry.service)}</td>
             <td class="col-person">${escapeHtml(entry.person)}</td>
           </tr>
         `);
