@@ -1,10 +1,10 @@
-<!-- v1.5: 시트 열 순서 변경(B열: 조직/이벤트, C열: 봉사)에 맞춰 테이블 헤더 및 CSV 매핑 수정 -->
+<!-- v1.6: CSV 1행 헤더 이름(조직/이벤트, 봉사, 인물) 기반 동적 열 매핑 및 캐시 우회 적용 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>촛불회 Year Calendar v1.5</title>
+  <title>촛불회 Year Calendar v1.6</title>
   <style>
     :root {
       --primary-color: #8b0000;
@@ -214,7 +214,7 @@
       <a href="../index.html" class="btn-back">← 메인으로 돌아가기</a>
     </div>
 
-    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.5</span></h1>
+    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.6</span></h1>
 
     <div class="table-container">
       <table>
@@ -290,26 +290,48 @@
         .replace(/>/g, "&gt;");
     }
 
+    // 1행 헤더 이름을 기준으로 각 열의 실제 인덱스를 동적으로 찾음
+    function resolveColumnIndices(headerRow) {
+      const headers = (headerRow || []).map(h => h.replace(/^\uFEFF/, "").trim());
+      const yearIdx = headers.findIndex(h => h.toLowerCase() === "year" || h === "연도");
+      const orgIdx = headers.findIndex(h => h.includes("조직") || h.includes("이벤트"));
+      const serviceIdx = headers.findIndex(h => h.includes("봉사"));
+      const personIdx = headers.findIndex(h => h.includes("인물"));
+
+      return {
+        year: yearIdx !== -1 ? yearIdx : 0,
+        org: orgIdx !== -1 ? orgIdx : 1,
+        service: serviceIdx !== -1 ? serviceIdx : 2,
+        person: personIdx !== -1 ? personIdx : 3
+      };
+    }
+
     async function loadYearCalendar() {
       const tbody = document.getElementById("calendarBody");
       const yearMap = new Map();
 
       try {
         const separator = YEAR_CALENDAR_CSV_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${YEAR_CALENDAR_CSV_URL}${separator}_t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${YEAR_CALENDAR_CSV_URL}${separator}_nocache=${Date.now()}`, {
+          cache: "no-store"
+        });
         const csvText = await res.text();
         const parsed = parseCsv(csvText);
 
-        parsed.slice(1).forEach(cols => {
-          const yearNum = parseInt((cols[0] || "").replace(/^\uFEFF/, ""), 10);
-          if (!isNaN(yearNum)) {
-            yearMap.set(yearNum, {
-              org: cols[1] || "",
-              service: cols[2] || "",
-              person: cols[3] || ""
-            });
-          }
-        });
+        if (parsed.length > 1) {
+          const idx = resolveColumnIndices(parsed[0]);
+
+          parsed.slice(1).forEach(cols => {
+            const yearNum = parseInt((cols[idx.year] || "").replace(/^\uFEFF/, ""), 10);
+            if (!isNaN(yearNum)) {
+              yearMap.set(yearNum, {
+                org: cols[idx.org] || "",
+                service: cols[idx.service] || "",
+                person: cols[idx.person] || ""
+              });
+            }
+          });
+        }
       } catch (err) {
         console.error("Year Calendar CSV 로드 오류:", err);
       }
