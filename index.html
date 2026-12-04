@@ -1,10 +1,10 @@
-<!-- v4.15: localStorage 기반 패스워드 자동 통과 지원 및 sessionStorage 로직 제거 -->
+<!-- v4.16: CSV 캐시 방지 타임스탬프 적용, 초기 잠금 오버레이 표시 및 로드 실패 시 폼 제출 방어 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>촛불회 50년사 아카이브 v4.15</title>
+    <title>촛불회 50년사 아카이브 v4.16</title>
     <style>
         :root {
             --primary-color: #8b0000;
@@ -149,12 +149,12 @@
             background-color: #ffffff;
             border-top: 1px solid var(--border-color);
         }
-        /* 패스워드 잠금 오버레이 */
+        /* 패스워드 잠금 오버레이 (초기 로딩 중 메인 노출 방지를 위해 기본 flex) */
         #pw-lock-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(26, 37, 47, 0.94);
-            display: none;
+            background: rgba(26, 37, 47, 0.96);
+            display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
@@ -203,6 +203,11 @@
         }
         .pw-modal button:hover {
             opacity: 0.92;
+        }
+        .pw-modal button:disabled,
+        .pw-modal input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
         .pw-error {
             min-height: 20px;
@@ -255,23 +260,23 @@
     <div id="pw-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
         <div class="pw-modal">
             <h2 id="pw-title">🔒 패스워드 확인</h2>
-            <p>촛불회 50년사 아카이브에 입장하려면 패스워드를 입력하세요.</p>
+            <p id="pw-desc">접속 설정을 확인하는 중입니다...</p>
             <form id="pw-form">
-                <input type="password" id="pw-input" placeholder="패스워드 입력" autocomplete="current-password" required>
-                <button type="submit">확인</button>
+                <input type="password" id="pw-input" placeholder="패스워드 입력" autocomplete="current-password" disabled required>
+                <button type="submit" id="pw-submit" disabled>확인</button>
             </form>
             <div class="pw-error" id="pw-error"></div>
         </div>
     </div>
 
     <div class="dev-meta-bar">
-        <!-- v4.15: localStorage 기반 패스워드 자동 통과 지원 및 sessionStorage 로직 제거 -->
+        <!-- v4.16: CSV 캐시 방지 타임스탬프 적용, 초기 잠금 오버레이 표시 및 로드 실패 시 폼 제출 방어 -->
     </div>
 
     <header>
         <div class="header-title-area">
             <h1><a href="HOME2/process.html" title="작업 프로세스로 이동">🕯️</a> 촛불회 50년사 아카이브</h1>
-            <span class="version-tag">v4.15</span>
+            <span class="version-tag">v4.16</span>
         </div>
         <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
     </header>
@@ -312,9 +317,31 @@
             const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1ek7qZSVVtHcr_27GWZ8oiSsQybkBevvucK1II8VLTXbRi2amgDO4-mEHO2Jcs1KVldc6OoYdhqos/pub?gid=0&single=true&output=csv";
             const STORAGE_KEY = "clmb_archive_pw";
             const overlay = document.getElementById("pw-lock-overlay");
+            const descEl = document.getElementById("pw-desc");
             const form = document.getElementById("pw-form");
             const input = document.getElementById("pw-input");
+            const submitBtn = document.getElementById("pw-submit");
             const errorEl = document.getElementById("pw-error");
+
+            let expectedPw = "";
+            let isConfigLoaded = false;
+
+            form.addEventListener("submit", function(event) {
+                event.preventDefault();
+                if (!isConfigLoaded) {
+                    errorEl.textContent = "설정을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
+                    return;
+                }
+                const enteredPw = input.value.trim();
+                if (expectedPw !== "" && enteredPw === expectedPw) {
+                    localStorage.setItem(STORAGE_KEY, enteredPw);
+                    overlay.style.display = "none";
+                    errorEl.textContent = "";
+                } else {
+                    errorEl.textContent = "패스워드가 일치하지 않습니다.";
+                    input.select();
+                }
+            });
 
             function parseCsvRows(csvText) {
                 const rows = [];
@@ -373,7 +400,8 @@
 
             async function initAccessControl() {
                 try {
-                    const response = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+                    const cacheBustedUrl = SHEET_CSV_URL + "&_t=" + Date.now();
+                    const response = await fetch(cacheBustedUrl, { cache: "no-store" });
                     if (!response.ok) {
                         throw new Error("CSV 응답 오류");
                     }
@@ -381,7 +409,8 @@
                     const rows = parseCsvRows(csvText);
                     const config = extractConfig(rows);
                     const pwFlag = String(config["PW_flag"] || "0").trim();
-                    const expectedPw = String(config["PW"] || "").trim();
+                    expectedPw = String(config["PW"] || "").trim();
+                    isConfigLoaded = true;
 
                     if (pwFlag !== "1") {
                         overlay.style.display = "none";
@@ -389,29 +418,18 @@
                     }
 
                     const savedPw = localStorage.getItem(STORAGE_KEY);
-                    if (savedPw !== null && savedPw.trim() === expectedPw && expectedPw !== "") {
+                    if (savedPw !== null && expectedPw !== "" && savedPw.trim() === expectedPw) {
                         overlay.style.display = "none";
                         return;
                     }
 
-                    overlay.style.display = "flex";
+                    descEl.textContent = "촛불회 50년사 아카이브에 입장하려면 패스워드를 입력하세요.";
+                    input.disabled = false;
+                    submitBtn.disabled = false;
                     input.focus();
-
-                    form.addEventListener("submit", function(event) {
-                        event.preventDefault();
-                        const enteredPw = input.value.trim();
-                        if (enteredPw === expectedPw && expectedPw !== "") {
-                            localStorage.setItem(STORAGE_KEY, enteredPw);
-                            overlay.style.display = "none";
-                            errorEl.textContent = "";
-                        } else {
-                            errorEl.textContent = "패스워드가 일치하지 않습니다.";
-                            input.select();
-                        }
-                    });
                 } catch (err) {
-                    overlay.style.display = "flex";
-                    errorEl.textContent = "패스워드 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+                    descEl.textContent = "패스워드 설정을 불러오지 못했습니다.";
+                    errorEl.textContent = "잠시 후 페이지를 새로고침해 다시 시도해 주세요.";
                 }
             }
 
