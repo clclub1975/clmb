@@ -1,10 +1,10 @@
-<!-- v4.14: 구글 시트 CSV 기반 PW_flag 및 PW 연동 메인 페이지 접근 제어 구현 -->
+<!-- v4.15: localStorage 기반 패스워드 자동 통과 지원 및 sessionStorage 로직 제거 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>촛불회 50년사 아카이브 v4.14</title>
+    <title>촛불회 50년사 아카이브 v4.15</title>
     <style>
         :root {
             --primary-color: #8b0000;
@@ -265,13 +265,13 @@
     </div>
 
     <div class="dev-meta-bar">
-        <!-- v4.14: 구글 시트 CSV 기반 PW_flag 및 PW 연동 메인 페이지 접근 제어 구현 -->
+        <!-- v4.15: localStorage 기반 패스워드 자동 통과 지원 및 sessionStorage 로직 제거 -->
     </div>
 
     <header>
         <div class="header-title-area">
             <h1><a href="HOME2/process.html" title="작업 프로세스로 이동">🕯️</a> 촛불회 50년사 아카이브</h1>
-            <span class="version-tag">v4.14</span>
+            <span class="version-tag">v4.15</span>
         </div>
         <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
     </header>
@@ -310,7 +310,7 @@
     <script>
         (function() {
             const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1ek7qZSVVtHcr_27GWZ8oiSsQybkBevvucK1II8VLTXbRi2amgDO4-mEHO2Jcs1KVldc6OoYdhqos/pub?gid=0&single=true&output=csv";
-            const SESSION_KEY = "clmb_archive_unlocked";
+            const STORAGE_KEY = "clmb_archive_pw";
             const overlay = document.getElementById("pw-lock-overlay");
             const form = document.getElementById("pw-form");
             const input = document.getElementById("pw-input");
@@ -388,7 +388,8 @@
                         return;
                     }
 
-                    if (sessionStorage.getItem(SESSION_KEY) === "true") {
+                    const savedPw = localStorage.getItem(STORAGE_KEY);
+                    if (savedPw !== null && savedPw.trim() === expectedPw && expectedPw !== "") {
                         overlay.style.display = "none";
                         return;
                     }
@@ -398,8 +399,9 @@
 
                     form.addEventListener("submit", function(event) {
                         event.preventDefault();
-                        if (input.value.trim() === expectedPw && expectedPw !== "") {
-                            sessionStorage.setItem(SESSION_KEY, "true");
+                        const enteredPw = input.value.trim();
+                        if (enteredPw === expectedPw && expectedPw !== "") {
+                            localStorage.setItem(STORAGE_KEY, enteredPw);
                             overlay.style.display = "none";
                             errorEl.textContent = "";
                         } else {
