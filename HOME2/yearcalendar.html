@@ -1,0 +1,418 @@
+<!-- v1.1: 촛불회 Year Calendar (1975-2030) 구글 시트 CSV 연동 신규 페이지 생성 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>촛불회 Year Calendar v1.1</title>
+  <style>
+    :root {
+      --primary-color: #8b0000;
+      --primary-light: #fdf2f2;
+      --header-bg-start: #2c3e50;
+      --header-bg-end: #1a252f;
+      --text-main: #2c3e50;
+      --text-muted: #7f8c8d;
+      --bg-color: #f8f9fa;
+      --card-bg: #ffffff;
+      --border-color: #dee2e6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      word-break: keep-all;
+      word-wrap: break-word;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--header-bg-start), var(--header-bg-end));
+      color: #ffffff;
+      text-align: center;
+      padding: 40px 20px;
+      box-shadow: inset 0 -4px 0 var(--primary-color);
+    }
+
+    header h1 {
+      margin: 0 0 10px 0;
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header h1 .version-tag {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #bdc3c7;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    header p {
+      margin: 0;
+      color: #d0d7de;
+      font-size: 1rem;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 94%;
+      margin: 28px auto 50px auto;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card-bg);
+      padding: 14px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      margin-bottom: 18px;
+      border: 1px solid #eceff1;
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .btn-home:hover {
+      border-color: var(--primary-color);
+      color: var(--primary-color);
+      background-color: var(--primary-light);
+    }
+
+    .filter-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      padding: 8px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      min-width: 230px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary-color);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .table-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      overflow-x: auto;
+      max-height: 74vh;
+      border: 1px solid #eceff1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      table-layout: fixed;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #2c3e50;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 14px 12px;
+      border: 1px solid #34495e;
+      text-align: center;
+    }
+
+    th.col-year, td.col-year { width: 100px; }
+    th.col-service, td.col-service { width: 30%; }
+    th.col-org, td.col-org { width: 30%; }
+    th.col-person, td.col-person { width: 30%; }
+
+    tbody td {
+      border: 1px solid var(--border-color);
+      padding: 12px 14px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      vertical-align: top;
+      white-space: pre-line;
+    }
+
+    tbody td.col-year {
+      text-align: center;
+      font-weight: 700;
+      background-color: #fafafa;
+      color: var(--text-main);
+    }
+
+    tbody tr.has-record td.col-year {
+      background-color: var(--primary-light);
+      color: var(--primary-color);
+    }
+
+    tbody tr:hover td {
+      background-color: #f4f6f8;
+    }
+
+    .status-cell {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid #e9ecef;
+      background-color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding: 30px 16px;
+      }
+      header h1 {
+        font-size: 1.45rem;
+      }
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .search-box {
+        width: 100%;
+        min-width: 0;
+      }
+      th.col-year, td.col-year {
+        width: 76px;
+      }
+      tbody td {
+        padding: 10px 8px;
+        font-size: 0.86rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📅 촛불회 Year Calendar <span class="version-tag">v1.1</span></h1>
+    <p>1975년부터 2030년까지 봉사 · 조직 · 인물 중심으로 살펴보는 연도별 기록</p>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <a href="../index.html" class="btn-home">← 아카이브 메인으로</a>
+      <div class="filter-controls">
+        <input type="text" id="searchInput" class="search-box" placeholder="연도 또는 키워드 검색 (예: 1975, 창립, 바자회)">
+        <label class="checkbox-label">
+          <input type="checkbox" id="onlyFilledChk"> 기록 있는 연도만 보기
+        </label>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-year">year</th>
+            <th class="col-service">봉사</th>
+            <th class="col-org">조직</th>
+            <th class="col-person">인물</th>
+          </tr>
+        </thead>
+        <tbody id="calendarBody">
+          <tr>
+            <td colspan="4" class="status-cell">데이터를 불러오는 중입니다...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    © 촛불회 50년사 편찬 위원회 All Rights Reserved.
+  </footer>
+
+  <script>
+    // ▼ yearcalendar 구글 시트의 [파일 > 공유 > 웹에 게시 > 쉼표로 구분된 값(.csv)] URL을 입력하세요.
+    const YEAR_CALENDAR_CSV_URL = "여기에_웹에_게시한_CSV_URL_입력";
+
+    const START_YEAR = 1975;
+    const END_YEAR = 2030;
+    let calendarData = [];
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell.trim());
+          cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(v => v !== "")) rows.push(row);
+      }
+      return rows;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("calendarBody");
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const onlyFilled = document.getElementById("onlyFilledChk").checked;
+
+      const filtered = calendarData.filter(item => {
+        const hasRecord = Boolean(item.service || item.org || item.person);
+        if (onlyFilled && !hasRecord) return false;
+        if (!keyword) return true;
+
+        return (
+          String(item.year).includes(keyword) ||
+          item.service.toLowerCase().includes(keyword) ||
+          item.org.toLowerCase().includes(keyword) ||
+          item.person.toLowerCase().includes(keyword)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="status-cell">조건에 일치하는 연도 기록이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => {
+        const hasRecord = Boolean(item.service || item.org || item.person);
+        return `
+          <tr class="${hasRecord ? 'has-record' : ''}">
+            <td class="col-year">${item.year}</td>
+            <td class="col-service">${escapeHtml(item.service)}</td>
+            <td class="col-org">${escapeHtml(item.org)}</td>
+            <td class="col-person">${escapeHtml(item.person)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadYearCalendar() {
+      const yearMap = new Map();
+
+      try {
+        if (YEAR_CALENDAR_CSV_URL.startsWith("http")) {
+          const separator = YEAR_CALENDAR_CSV_URL.includes("?") ? "&" : "?";
+          const res = await fetch(`${YEAR_CALENDAR_CSV_URL}${separator}_t=${Date.now()}`, { cache: "no-store" });
+          const csvText = await res.text();
+          const parsed = parseCsv(csvText);
+
+          parsed.slice(1).forEach(cols => {
+            const yearNum = parseInt((cols[0] || "").replace(/^\uFEFF/, ""), 10);
+            if (!isNaN(yearNum)) {
+              yearMap.set(yearNum, {
+                service: cols[1] || "",
+                org: cols[2] || "",
+                person: cols[3] || ""
+              });
+            }
+          });
+        }
+      } catch (err) {
+        console.error("Year Calendar CSV 로드 오류:", err);
+      }
+
+      calendarData = [];
+      for (let y = START_YEAR; y <= END_YEAR; y++) {
+        const entry = yearMap.get(y) || { service: "", org: "", person: "" };
+        calendarData.push({
+          year: y,
+          service: entry.service,
+          org: entry.org,
+          person: entry.person
+        });
+      }
+
+      renderTable();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("onlyFilledChk").addEventListener("change", renderTable);
+
+    loadYearCalendar();
+  </script>
+</body>
+</html>
