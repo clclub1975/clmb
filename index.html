@@ -1,10 +1,10 @@
-<!-- v4.19: v4.17 헤더 스타일 복원 및 어색한 줄바꿈 방지, 전 화면 2x2 그리드 레이아웃 적용 -->
+<!-- v4.20: 카드 아이콘·제목 중앙 정렬 및 4개 카드 제목 의도된 2줄 줄바꿈 적용 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>촛불회 50년사 아카이브 v4.19</title>
+  <title>촛불회 50년사 아카이브 v4.20</title>
   <style>
     :root {
       --primary-color: #8b0000;
@@ -107,7 +107,7 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
     }
 
     .menu-card:hover {
@@ -119,13 +119,16 @@
     .menu-card .icon {
       font-size: 2.1rem;
       margin-bottom: 12px;
+      text-align: center;
     }
 
     .menu-card h2 {
-      margin: 0 0 8px 0;
+      margin: 0 0 12px 0;
       font-size: 1.2rem;
-      line-height: 1.35;
+      line-height: 1.4;
       color: var(--text-main);
+      text-align: center;
+      width: 100%;
     }
 
     .menu-card p {
@@ -133,6 +136,8 @@
       font-size: 0.92rem;
       line-height: 1.55;
       color: var(--text-muted);
+      text-align: left;
+      width: 100%;
     }
 
     footer {
@@ -169,8 +174,8 @@
         margin-bottom: 8px;
       }
       .menu-card h2 {
-        font-size: 1rem;
-        margin-bottom: 6px;
+        font-size: 0.98rem;
+        margin-bottom: 8px;
       }
       .menu-card p {
         font-size: 0.8rem;
@@ -182,7 +187,7 @@
 <body>
 
   <header>
-    <h1>🕯️ 촛불회 50년사 아카이브 <span class="version-tag">v4.19</span></h1>
+    <h1>🕯️ 촛불회 50년사 아카이브 <span class="version-tag">v4.20</span></h1>
     <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
   </header>
 
@@ -195,25 +200,25 @@
     <div class="menu-grid">
       <a href="HOME2/articles.html" class="menu-card">
         <div class="icon">📝</div>
-        <h2>촛불회 회보 둘러보기</h2>
+        <h2>촛불회 회보<br>둘러보기</h2>
         <p>원본 회보(PDF)를 확인하고 AI가 요약한 내용의 정확도를 함께 검토합니다.</p>
       </a>
 
       <a href="HOME2/history.html" class="menu-card">
         <div class="icon">📜</div>
-        <h2>촛불회 연혁 살펴보기</h2>
+        <h2>촛불회 연혁<br>살펴보기</h2>
         <p>1975년부터 반세기 동안 이어져 온 촛불회의 주요 역사적 발자취를 돌아봅니다.</p>
       </a>
 
       <a href="HOME2/story.html" class="menu-card">
         <div class="icon">📖</div>
-        <h2>촛불회 50년, 그 삶의 기록들</h2>
+        <h2>촛불회 50년,<br>그 삶의 기록들</h2>
         <p>회원들의 손으로 직접 써 내려간 진솔한 기고문과 감동의 전문을 열람합니다.</p>
       </a>
 
       <a href="HOME2/yearcalendar.html" class="menu-card">
         <div class="icon">📅</div>
-        <h2>촛불회 Year Calendar</h2>
+        <h2>촛불회<br>Year Calendar</h2>
         <p>1975년부터 2030년까지 봉사·조직·인물 중심의 연도별 주요 기록을 한눈에 살펴봅니다.</p>
       </a>
     </div>
