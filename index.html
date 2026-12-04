@@ -1,232 +1,445 @@
-<!-- v4.22: 두 번째 카드(촛불회 연혁) 제목을 '회보에서 살펴보는 촛불회 연혁'으로, 안내 문구를 회보 기반 설명으로 수정 -->
+<!-- v4.23: 2x2 레이아웃 기준 1번(correct.html)·3번(articles.html) 링크 수정 및 구글 시트 CSV·localStorage 기반 패스워드 접근 제어 통합 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>촛불회 50년사 아카이브 v4.22</title>
-  <style>
-    :root {
-      --primary-color: #8b0000;
-      --header-bg-start: #2c3e50;
-      --header-bg-end: #1a252f;
-      --text-main: #2c3e50;
-      --text-muted: #5a6a7e;
-      --bg-color: #f4f6f9;
-      --card-bg: #ffffff;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', sans-serif;
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      word-break: keep-all;
-      word-wrap: break-word;
-    }
-
-    header {
-      background: linear-gradient(135deg, var(--header-bg-start), var(--header-bg-end));
-      color: #ffffff;
-      text-align: center;
-      padding: 44px 16px;
-      box-shadow: inset 0 -4px 0 var(--primary-color);
-    }
-
-    header h1 {
-      margin: 0 0 10px 0;
-      font-size: clamp(1.35rem, 4.2vw, 2.1rem);
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      line-height: 1.3;
-    }
-
-    header h1 .version-tag {
-      font-size: 0.55em;
-      font-weight: 400;
-      color: #bdc3c7;
-      margin-left: 4px;
-      vertical-align: middle;
-    }
-
-    header p {
-      margin: 0 auto;
-      color: #d0d7de;
-      font-size: clamp(0.85rem, 2.8vw, 1.05rem);
-      line-height: 1.45;
-      max-width: 100%;
-    }
-
-    main {
-      flex: 1;
-      max-width: 960px;
-      width: 92%;
-      margin: 32px auto 48px auto;
-    }
-
-    .notice-box {
-      background-color: #ffffff;
-      border-left: 4px solid var(--primary-color);
-      border-radius: 8px;
-      padding: 16px 20px;
-      margin-bottom: 24px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      font-size: 0.94rem;
-      line-height: 1.6;
-      color: var(--text-main);
-    }
-
-    .notice-box strong {
-      color: var(--primary-color);
-      margin-right: 6px;
-    }
-
-    /* 모든 화면에서 2x2 그리드 유지 */
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .menu-card {
-      background-color: var(--card-bg);
-      border-radius: 14px;
-      padding: 28px 24px;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e9ecef;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .menu-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.1);
-      border-color: var(--primary-color);
-    }
-
-    .menu-card .icon {
-      font-size: 2.1rem;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-
-    .menu-card h2 {
-      margin: 0 0 12px 0;
-      font-size: 1.2rem;
-      line-height: 1.4;
-      color: var(--text-main);
-      text-align: center;
-      width: 100%;
-    }
-
-    .menu-card p {
-      margin: 0;
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: var(--text-muted);
-      text-align: left;
-      width: 100%;
-    }
-
-    footer {
-      text-align: center;
-      padding: 22px 16px;
-      color: #7f8c8d;
-      font-size: 0.85rem;
-      border-top: 1px solid #e1e5ea;
-      background-color: #ffffff;
-    }
-
-    @media (max-width: 600px) {
-      header {
-        padding: 32px 12px;
-      }
-      main {
-        width: 94%;
-        margin: 22px auto 36px auto;
-      }
-      .notice-box {
-        padding: 13px 15px;
-        font-size: 0.86rem;
-        margin-bottom: 18px;
-      }
-      .menu-grid {
-        gap: 12px;
-      }
-      .menu-card {
-        padding: 18px 14px;
-        border-radius: 12px;
-      }
-      .menu-card .icon {
-        font-size: 1.65rem;
-        margin-bottom: 8px;
-      }
-      .menu-card h2 {
-        font-size: 0.98rem;
-        margin-bottom: 8px;
-      }
-      .menu-card p {
-        font-size: 0.8rem;
-        line-height: 1.45;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>촛불회 50년사 아카이브 v4.23</title>
+    <style>
+        :root {
+            --primary-color: #8b0000;
+            --primary-light: #fdf2f2;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --border-color: #e9ecef;
+        }
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            word-break: keep-all;
+            word-wrap: break-word;
+        }
+        .dev-meta-bar {
+            background-color: #1a252f;
+            color: #f1c40f;
+            text-align: center;
+            padding: 8px 15px;
+            font-size: 0.85rem;
+            font-family: monospace;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        header {
+            background: linear-gradient(135deg, #2c3e50, #1a252f);
+            color: white;
+            text-align: center;
+            padding: 50px 20px;
+            box-shadow: inset 0 -3px 0 var(--primary-color);
+        }
+        .header-title-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        header h1 {
+            font-size: 2.2rem;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .header-title-area a {
+            color: inherit;
+            text-decoration: none;
+            transition: opacity 0.2s ease;
+        }
+        .header-title-area a:hover {
+            opacity: 0.8;
+        }
+        .version-tag {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        header p {
+            font-size: 1.05rem;
+            color: #bdc3c7;
+            margin: 0;
+        }
+        main {
+            max-width: 1000px;
+            width: 90%;
+            margin: -30px auto 40px auto;
+            flex: 1;
+        }
+        .notice-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .notice-card strong {
+            color: var(--primary-color);
+        }
+        /* PC 및 모바일 환경 2x2 그리드 레이아웃 */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .menu-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .menu-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary-color);
+        }
+        .menu-card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        .menu-card h2 {
+            font-size: 1.2rem;
+            margin: 0 0 8px 0;
+            color: var(--text-main);
+        }
+        .menu-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.4;
+        }
+        .mobile-br {
+            display: none;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+        }
+        /* 패스워드 잠금 오버레이 (사전 검증 후 불일치 시에만 표시) */
+        #pw-lock-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 37, 47, 0.96);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .pw-modal {
+            background: var(--card-bg);
+            color: var(--text-main);
+            width: 100%;
+            max-width: 380px;
+            border-radius: 14px;
+            padding: 28px 24px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+        .pw-modal h2 {
+            margin: 0 0 8px 0;
+            font-size: 1.3rem;
+            color: var(--text-main);
+        }
+        .pw-modal p {
+            margin: 0 0 18px 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .pw-modal input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        .pw-modal button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pw-modal button:hover {
+            opacity: 0.92;
+        }
+        .pw-modal button:disabled,
+        .pw-modal input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .pw-error {
+            min-height: 20px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        @media (max-width: 768px) {
+            header {
+                padding: 40px 15px;
+            }
+            header h1 {
+                font-size: 1.8rem;
+            }
+            .header-title-area {
+                flex-direction: column;
+                gap: 5px;
+            }
+            main {
+                width: 95%;
+                margin-top: -20px;
+            }
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            .menu-card {
+                padding: 20px 12px;
+            }
+            .menu-card .icon {
+                font-size: 2rem;
+                margin-bottom: 10px;
+            }
+            .menu-card h2 {
+                font-size: 1rem;
+                margin-bottom: 6px;
+            }
+            .menu-card p {
+                font-size: 0.78rem;
+                line-height: 1.35;
+            }
+            .mobile-br {
+                display: inline;
+            }
+        }
+    </style>
 </head>
 <body>
-
-  <header>
-    <h1>🕯️ 촛불회 50년사 아카이브 <span class="version-tag">v4.22</span></h1>
-    <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
-  </header>
-
-  <main>
-    <div class="notice-box">
-      <strong>📢 안내 말씀</strong>
-      본 페이지는 촛불회 회보를 통하여 지난 역사를 되짚어보고자 마련된 공간입니다. 현재 퍼스트 베타(First Beta) 버전으로 운영 중이며, 원활한 이용을 위해 지속적으로 보완되고 있습니다.
+    <div id="pw-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+        <div class="pw-modal">
+            <h2 id="pw-title">🔒 패스워드 확인</h2>
+            <p id="pw-desc">촛불회 50년사 아카이브에 입장하려면 패스워드를 입력하세요.</p>
+            <form id="pw-form">
+                <input type="password" id="pw-input" placeholder="패스워드 입력" autocomplete="current-password" required>
+                <button type="submit" id="pw-submit">확인</button>
+            </form>
+            <div class="pw-error" id="pw-error"></div>
+        </div>
     </div>
 
-    <div class="menu-grid">
-      <a href="HOME2/articles.html" class="menu-card">
-        <div class="icon">📝</div>
-        <h2>촛불회 회보<br>둘러보기</h2>
-        <p>원본 회보(PDF)를 확인하고 AI가 요약한 내용의 정확도를 함께 검토합니다.</p>
-      </a>
-
-      <a href="HOME2/history.html" class="menu-card">
-        <div class="icon">📜</div>
-        <h2>회보에서 살펴보는<br>촛불회 연혁</h2>
-        <p>반세기 동안 이어져 온 촛불회의 주요 역사적 발자취를 회보를 통하여 살펴봅니다.</p>
-      </a>
-
-      <a href="HOME2/story.html" class="menu-card">
-        <div class="icon">📖</div>
-        <h2>촛불회 50년,<br>그 삶의 기록들</h2>
-        <p>회원들의 손으로 직접 써 내려간 진솔한 기고문과 감동의 전문을 열람합니다.</p>
-      </a>
-
-      <a href="HOME2/yearcalendar.html" class="menu-card">
-        <div class="icon">📅</div>
-        <h2>촛불회<br>Year Calendar</h2>
-        <p>1975년부터 현재까지 봉사·조직·인물 중심의 연도별 주요 기록을 한눈에 살펴봅니다.</p>
-      </a>
+    <div class="dev-meta-bar">
+        <!-- v4.23: 2x2 레이아웃 기준 1번(correct.html)·3번(articles.html) 링크 수정 및 구글 시트 CSV·localStorage 기반 패스워드 접근 제어 통합 -->
     </div>
-  </main>
 
-  <footer>
-    © 촛불회 50년사 편찬 위원회 All Rights Reserved.
-  </footer>
+    <header>
+        <div class="header-title-area">
+            <h1><a href="HOME2/process.html" title="작업 프로세스로 이동">🕯️</a> 촛불회 50년사 아카이브</h1>
+            <span class="version-tag">v4.23</span>
+        </div>
+        <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
+    </header>
 
+    <main>
+        <div class="notice-card">
+            <strong>📢 안내 말씀</strong><br>
+            본 페이지는 <a href="https://clclub1975.github.io/clmb/index.html" target="_blank" style="color: var(--primary-color); font-weight: bold; text-decoration: underline;">촛불회 회보</a>를 통하여 지난 역사를 되짚어보고자 마련된 공간입니다. 현재 퍼스트 베타(First Beta) 버전으로 운영 중이며, 원활한 이용을 위해 지속적으로 보완되고 있습니다.
+        </div>
+
+        <div class="menu-grid">
+            <a href="HOME2/correct.html" class="menu-card">
+                <div class="icon">📝</div>
+                <h2>촛불회 회보 둘러보기</h2>
+                <p>원본 회보(PDF)를 확인하고 AI가 요약한 내용의 정확도를 함께 검토합니다.</p>
+            </a>
+
+            <a href="HOME2/history.html" class="menu-card">
+                <div class="icon">📜</div>
+                <h2>촛불회 연혁 살펴보기</h2>
+                <p>1975년부터 반세기 동안 이어져 온 촛불회의 주요 역사적 발자취를 돌아봅니다.</p>
+            </a>
+
+            <a href="HOME2/articles.html" class="menu-card">
+                <div class="icon">📖</div>
+                <h2>촛불회 50년,<span class="mobile-br"></span> 그 삶의 기록들</h2>
+                <p>회원들의 손으로 직접 써 내려간 진솔한 기고문과 감동의 전문을 열람합니다.</p>
+            </a>
+
+            <a href="HOME2/calendar50.html" class="menu-card">
+                <div class="icon">📅</div>
+                <h2>촛불회 50년 캘린더</h2>
+                <p>1975년부터 이어온 촛불회의 주요 행사와 일정을 연도별 달력으로 확인합니다.</p>
+            </a>
+        </div>
+    </main>
+
+    <footer>
+        &copy; 촛불회 50년사 편찬 위원회 All Rights Reserved.
+    </footer>
+
+    <script>
+        (function() {
+            const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1ek7qZSVVtHcr_27GWZ8oiSsQybkBevvucK1II8VLTXbRi2amgDO4-mEHO2Jcs1KVldc6OoYdhqos/pub?gid=0&single=true&output=csv";
+            const STORAGE_KEY = "clmb_archive_pw";
+            const overlay = document.getElementById("pw-lock-overlay");
+            const descEl = document.getElementById("pw-desc");
+            const form = document.getElementById("pw-form");
+            const input = document.getElementById("pw-input");
+            const submitBtn = document.getElementById("pw-submit");
+            const errorEl = document.getElementById("pw-error");
+
+            let expectedPw = "";
+            let isConfigLoaded = false;
+
+            form.addEventListener("submit", function(event) {
+                event.preventDefault();
+                if (!isConfigLoaded) {
+                    errorEl.textContent = "설정을 불러오지 못했습니다. 새로고침 후 다시 시도해 주세요.";
+                    return;
+                }
+                const enteredPw = input.value.trim();
+                if (expectedPw !== "" && enteredPw === expectedPw) {
+                    localStorage.setItem(STORAGE_KEY, enteredPw);
+                    overlay.style.display = "none";
+                    errorEl.textContent = "";
+                } else {
+                    errorEl.textContent = "패스워드가 일치하지 않습니다.";
+                    input.select();
+                }
+            });
+
+            function parseCsvRows(csvText) {
+                const rows = [];
+                let row = [];
+                let cell = "";
+                let inQuotes = false;
+
+                for (let i = 0; i < csvText.length; i++) {
+                    const ch = csvText[i];
+                    const next = csvText[i + 1];
+
+                    if (ch === '"') {
+                        if (inQuotes && next === '"') {
+                            cell += '"';
+                            i++;
+                        } else {
+                            inQuotes = !inQuotes;
+                        }
+                    } else if (ch === "," && !inQuotes) {
+                        row.push(cell.trim());
+                        cell = "";
+                    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+                        if (ch === "\r" && next === "\n") {
+                            i++;
+                        }
+                        row.push(cell.trim());
+                        if (row.some(function(v) { return v !== ""; })) {
+                            rows.push(row);
+                        }
+                        row = [];
+                        cell = "";
+                    } else {
+                        cell += ch;
+                    }
+                }
+
+                if (cell.length > 0 || row.length > 0) {
+                    row.push(cell.trim());
+                    if (row.some(function(v) { return v !== ""; })) {
+                        rows.push(row);
+                    }
+                }
+                return rows;
+            }
+
+            function extractConfig(rows) {
+                const config = {};
+                rows.forEach(function(r) {
+                    if (r.length >= 2 && r[0]) {
+                        const key = r[0].replace(/^\uFEFF/, "").trim();
+                        config[key] = r[1].trim();
+                    }
+                });
+                return config;
+            }
+
+            async function initAccessControl() {
+                try {
+                    const cacheBustedUrl = SHEET_CSV_URL + "&_t=" + Date.now();
+                    const response = await fetch(cacheBustedUrl, { cache: "no-store" });
+                    if (!response.ok) {
+                        throw new Error("CSV 응답 오류");
+                    }
+                    const csvText = await response.text();
+                    const rows = parseCsvRows(csvText);
+                    const config = extractConfig(rows);
+                    const pwFlag = String(config["PW_flag"] || "0").trim();
+                    expectedPw = String(config["PW"] || "").trim();
+                    isConfigLoaded = true;
+
+                    if (pwFlag !== "1") {
+                        return;
+                    }
+
+                    const savedPw = localStorage.getItem(STORAGE_KEY);
+                    if (savedPw !== null && expectedPw !== "" && savedPw.trim() === expectedPw) {
+                        return;
+                    }
+
+                    overlay.style.display = "flex";
+                    input.focus();
+                } catch (err) {
+                    descEl.textContent = "패스워드 설정을 불러오지 못했습니다.";
+                    input.disabled = true;
+                    submitBtn.disabled = true;
+                    errorEl.textContent = "잠시 후 페이지를 새로고침해 다시 시도해 주세요.";
+                    overlay.style.display = "flex";
+                }
+            }
+
+            initAccessControl();
+        })();
+    </script>
 </body>
 </html>
