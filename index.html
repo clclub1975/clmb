@@ -1,10 +1,10 @@
-<!-- v4.16: CSV 캐시 방지 타임스탬프 적용, 초기 잠금 오버레이 표시 및 로드 실패 시 폼 제출 방어 -->
+<!-- v4.17: 로컬 저장소 PW 사전 검증 후 불일치 시에만 패스워드 모달 표시 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>촛불회 50년사 아카이브 v4.16</title>
+    <title>촛불회 50년사 아카이브 v4.17</title>
     <style>
         :root {
             --primary-color: #8b0000;
@@ -149,12 +149,12 @@
             background-color: #ffffff;
             border-top: 1px solid var(--border-color);
         }
-        /* 패스워드 잠금 오버레이 (초기 로딩 중 메인 노출 방지를 위해 기본 flex) */
+        /* 패스워드 잠금 오버레이 (사전 검증 후 불일치 시에만 표시) */
         #pw-lock-overlay {
             position: fixed;
             inset: 0;
             background: rgba(26, 37, 47, 0.96);
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
             padding: 20px;
@@ -260,23 +260,23 @@
     <div id="pw-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
         <div class="pw-modal">
             <h2 id="pw-title">🔒 패스워드 확인</h2>
-            <p id="pw-desc">접속 설정을 확인하는 중입니다...</p>
+            <p id="pw-desc">촛불회 50년사 아카이브에 입장하려면 패스워드를 입력하세요.</p>
             <form id="pw-form">
-                <input type="password" id="pw-input" placeholder="패스워드 입력" autocomplete="current-password" disabled required>
-                <button type="submit" id="pw-submit" disabled>확인</button>
+                <input type="password" id="pw-input" placeholder="패스워드 입력" autocomplete="current-password" required>
+                <button type="submit" id="pw-submit">확인</button>
             </form>
             <div class="pw-error" id="pw-error"></div>
         </div>
     </div>
 
     <div class="dev-meta-bar">
-        <!-- v4.16: CSV 캐시 방지 타임스탬프 적용, 초기 잠금 오버레이 표시 및 로드 실패 시 폼 제출 방어 -->
+        <!-- v4.17: 로컬 저장소 PW 사전 검증 후 불일치 시에만 패스워드 모달 표시 -->
     </div>
 
     <header>
         <div class="header-title-area">
             <h1><a href="HOME2/process.html" title="작업 프로세스로 이동">🕯️</a> 촛불회 50년사 아카이브</h1>
-            <span class="version-tag">v4.16</span>
+            <span class="version-tag">v4.17</span>
         </div>
         <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
     </header>
@@ -413,23 +413,22 @@
                     isConfigLoaded = true;
 
                     if (pwFlag !== "1") {
-                        overlay.style.display = "none";
                         return;
                     }
 
                     const savedPw = localStorage.getItem(STORAGE_KEY);
                     if (savedPw !== null && expectedPw !== "" && savedPw.trim() === expectedPw) {
-                        overlay.style.display = "none";
                         return;
                     }
 
-                    descEl.textContent = "촛불회 50년사 아카이브에 입장하려면 패스워드를 입력하세요.";
-                    input.disabled = false;
-                    submitBtn.disabled = false;
+                    overlay.style.display = "flex";
                     input.focus();
                 } catch (err) {
                     descEl.textContent = "패스워드 설정을 불러오지 못했습니다.";
+                    input.disabled = true;
+                    submitBtn.disabled = true;
                     errorEl.textContent = "잠시 후 페이지를 새로고침해 다시 시도해 주세요.";
+                    overlay.style.display = "flex";
                 }
             }
 
