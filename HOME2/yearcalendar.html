@@ -1,10 +1,10 @@
-<!-- v1.3: 검색·필터·설명문·헤더 데코레이션 제거(서브페이지 스타일 통일) 및 모바일 화면 폭에 4열 전체 맞춤 -->
+<!-- v1.4: 상단 페이지 제목(헤더) 중앙 정렬 및 세 번째 열 제목을 '조직/이벤트'로 변경 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>촛불회 Year Calendar v1.3</title>
+  <title>촛불회 Year Calendar v1.4</title>
   <style>
     :root {
       --primary-color: #8b0000;
@@ -41,7 +41,7 @@
       margin: 20px auto 40px auto;
     }
 
-    /* 서브페이지(correct.html 등)와 동일한 심플 상단 구조 */
+    /* 서브페이지와 동일한 심플 상단 구조 */
     .top-nav {
       margin-bottom: 12px;
     }
@@ -73,6 +73,7 @@
       font-weight: 700;
       color: var(--text-main);
       letter-spacing: -0.4px;
+      text-align: center;
     }
 
     h1.page-title .version-tag {
@@ -213,7 +214,7 @@
       <a href="../index.html" class="btn-back">← 메인으로 돌아가기</a>
     </div>
 
-    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.3</span></h1>
+    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.4</span></h1>
 
     <div class="table-container">
       <table>
@@ -221,7 +222,7 @@
           <tr>
             <th class="col-year">year</th>
             <th class="col-service">봉사</th>
-            <th class="col-org">조직</th>
+            <th class="col-org">조직/이벤트</th>
             <th class="col-person">인물</th>
           </tr>
         </thead>
