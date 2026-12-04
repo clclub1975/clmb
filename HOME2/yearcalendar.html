@@ -1,10 +1,10 @@
-<!-- v1.2: correct.html 디자인 톤 통일, yearcalendar 공개 CSV 연동, 설명줄 수정('현재까지') 및 모바일 첫 열 고정 적용 -->
+<!-- v1.3: 검색·필터·설명문·헤더 데코레이션 제거(서브페이지 스타일 통일) 및 모바일 화면 폭에 4열 전체 맞춤 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>촛불회 Year Calendar v1.2</title>
+  <title>촛불회 Year Calendar v1.3</title>
   <style>
     :root {
       --primary-color: #8b0000;
@@ -36,14 +36,14 @@
 
     .page-wrapper {
       flex: 1;
-      max-width: 1140px;
-      width: 94%;
-      margin: 24px auto 48px auto;
+      max-width: 1100px;
+      width: 96%;
+      margin: 20px auto 40px auto;
     }
 
-    /* correct.html과 동일한 상단 내비게이션 및 타이틀 스타일 */
+    /* 서브페이지(correct.html 등)와 동일한 심플 상단 구조 */
     .top-nav {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .btn-back {
@@ -55,10 +55,9 @@
       background-color: #ffffff;
       border: 1px solid var(--border-color);
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 7px 13px;
       font-size: 0.9rem;
       font-weight: 600;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
       transition: all 0.2s ease;
     }
 
@@ -68,25 +67,15 @@
       background-color: var(--primary-light);
     }
 
-    .page-header {
-      background-color: var(--card-bg);
-      border-radius: 12px;
-      padding: 22px 24px;
-      margin-bottom: 16px;
-      border: 1px solid #e9ecef;
-      border-top: 4px solid var(--primary-color);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    .page-header h1 {
-      margin: 0 0 8px 0;
-      font-size: clamp(1.35rem, 3.8vw, 1.85rem);
+    h1.page-title {
+      margin: 0 0 16px 0;
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
       font-weight: 700;
       color: var(--text-main);
       letter-spacing: -0.4px;
     }
 
-    .page-header h1 .version-tag {
+    h1.page-title .version-tag {
       font-size: 0.58em;
       font-weight: 500;
       color: #7f8c8d;
@@ -94,141 +83,58 @@
       vertical-align: middle;
     }
 
-    .page-header .subtitle {
-      margin: 0;
-      font-size: 0.96rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    /* 검색 및 필터 툴바 */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background-color: var(--card-bg);
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid #e9ecef;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    }
-
-    .search-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex: 1;
-      min-width: 240px;
-    }
-
-    .search-box {
-      flex: 1;
-      max-width: 360px;
-      padding: 8px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-box:focus {
-      border-color: var(--primary-color);
-    }
-
-    .filter-options {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.9rem;
-      color: var(--text-main);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .count-badge {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      background-color: #f1f3f5;
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-weight: 600;
-    }
-
-    /* 테이블 컨테이너 (가로/세로 스크롤 및 고정 헤더/열 지원) */
+    /* 화면 폭에 딱 맞게 들어가는 4열 테이블 */
     .table-container {
+      width: 100%;
       background-color: var(--card-bg);
-      border-radius: 12px;
-      border: 1px solid #e9ecef;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      overflow: auto;
-      max-height: 72vh;
-      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      overflow-y: auto;
+      overflow-x: hidden;
+      max-height: 78vh;
     }
 
     table {
       width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      min-width: 660px;
+      border-collapse: collapse;
       table-layout: fixed;
     }
 
     thead th {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 10;
       background-color: var(--th-bg);
       color: #ffffff;
       font-weight: 700;
       font-size: 0.95rem;
-      padding: 13px 10px;
-      border-right: 1px solid #3d5166;
-      border-bottom: 2px solid var(--primary-color);
+      padding: 12px 8px;
+      border: 1px solid #3d5166;
       text-align: center;
     }
 
-    /* 좌측 상단 모서리 셀(year 헤더) 최상위 고정 */
-    thead th.col-year {
-      left: 0;
-      z-index: 30;
-    }
-
-    th.col-year, td.col-year { width: 88px; }
-    th.col-service, td.col-service { width: 30%; }
-    th.col-org, td.col-org { width: 30%; }
-    th.col-person, td.col-person { width: 30%; }
+    /* PC 화면 열 너비 비율 */
+    th.col-year, td.col-year { width: 84px; }
+    th.col-service, td.col-service { width: auto; }
+    th.col-org, td.col-org { width: auto; }
+    th.col-person, td.col-person { width: auto; }
 
     tbody td {
-      border-right: 1px solid var(--border-color);
-      border-bottom: 1px solid var(--border-color);
-      padding: 12px 13px;
+      border: 1px solid var(--border-color);
+      padding: 11px 12px;
       font-size: 0.92rem;
-      line-height: 1.55;
+      line-height: 1.5;
       vertical-align: top;
       white-space: pre-line;
-      background-color: #ffffff;
+      overflow-wrap: break-word;
     }
 
-    /* 모바일 가로 스크롤 시에도 연도 열 고정 */
     tbody td.col-year {
-      position: sticky;
-      left: 0;
-      z-index: 10;
       text-align: center;
       font-weight: 700;
-      background-color: #f8f9fa;
+      background-color: #fafafa;
       color: var(--text-main);
-      border-right: 2px solid #cfd8dc;
     }
 
     tbody tr.has-record td.col-year {
@@ -240,10 +146,6 @@
       background-color: #f4f6f9;
     }
 
-    tbody tr.has-record:hover td.col-year {
-      background-color: #fbe4e4;
-    }
-
     .status-cell {
       text-align: center;
       padding: 36px 16px;
@@ -253,82 +155,53 @@
 
     footer {
       text-align: center;
-      padding: 20px 16px;
+      padding: 18px 16px;
       color: #7f8c8d;
       font-size: 0.84rem;
       border-top: 1px solid #e9ecef;
       background-color: #ffffff;
     }
 
-    /* 스마트폰 및 태블릿 반응형 최적화 */
+    /* 스마트폰 화면(가로 스크롤 없이 4열 전체 표시) 최적화 */
     @media (max-width: 768px) {
       .page-wrapper {
-        width: 95%;
-        margin: 14px auto 32px auto;
+        width: 97%;
+        margin: 12px auto 28px auto;
       }
 
       .btn-back {
-        padding: 7px 12px;
-        font-size: 0.85rem;
+        padding: 6px 10px;
+        font-size: 0.82rem;
       }
 
-      .page-header {
-        padding: 16px 16px;
+      h1.page-title {
         margin-bottom: 12px;
-      }
-
-      .page-header .subtitle {
-        font-size: 0.86rem;
-      }
-
-      .toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 10px 12px;
-        gap: 10px;
-      }
-
-      .search-group {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .search-box {
-        max-width: none;
-        width: 100%;
-        font-size: 0.88rem;
-      }
-
-      .filter-options {
-        justify-content: space-between;
-      }
-
-      .checkbox-label {
-        font-size: 0.85rem;
+        font-size: 1.3rem;
       }
 
       .table-container {
-        max-height: 68vh;
-        border-radius: 10px;
-      }
-
-      table {
-        min-width: 580px;
+        max-height: 76vh;
+        border-radius: 8px;
       }
 
       th.col-year, td.col-year {
-        width: 68px;
+        width: 46px;
       }
 
       thead th {
-        padding: 11px 8px;
-        font-size: 0.88rem;
+        padding: 9px 4px;
+        font-size: 0.8rem;
       }
 
       tbody td {
-        padding: 10px 9px;
-        font-size: 0.84rem;
-        line-height: 1.48;
+        padding: 8px 5px;
+        font-size: 0.78rem;
+        line-height: 1.4;
+      }
+
+      tbody td.col-year {
+        padding: 8px 2px;
+        font-size: 0.76rem;
       }
     }
   </style>
@@ -340,22 +213,7 @@
       <a href="../index.html" class="btn-back">← 메인으로 돌아가기</a>
     </div>
 
-    <header class="page-header">
-      <h1>📅 촛불회 Year Calendar <span class="version-tag">v1.2</span></h1>
-      <p class="subtitle">1975년부터 현재까지 봉사 · 조직 · 인물 중심으로 살펴보는 연도별 기록</p>
-    </header>
-
-    <div class="toolbar">
-      <div class="search-group">
-        <input type="text" id="searchInput" class="search-box" placeholder="연도 또는 키워드 검색 (예: 1975, 창립, 바자회)">
-      </div>
-      <div class="filter-options">
-        <label class="checkbox-label">
-          <input type="checkbox" id="onlyFilledChk"> 기록 있는 연도만 보기
-        </label>
-        <span id="rowCountBadge" class="count-badge">전체 56개 연도</span>
-      </div>
-    </div>
+    <h1 class="page-title">촛불회 Year Calendar <span class="version-tag">v1.3</span></h1>
 
     <div class="table-container">
       <table>
@@ -385,7 +243,6 @@
 
     const START_YEAR = 1975;
     const END_YEAR = 2030;
-    let calendarData = [];
 
     function parseCsv(text) {
       const rows = [];
@@ -432,46 +289,8 @@
         .replace(/>/g, "&gt;");
     }
 
-    function renderTable() {
-      const tbody = document.getElementById("calendarBody");
-      const badge = document.getElementById("rowCountBadge");
-      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
-      const onlyFilled = document.getElementById("onlyFilledChk").checked;
-
-      const filtered = calendarData.filter(item => {
-        const hasRecord = Boolean(item.service || item.org || item.person);
-        if (onlyFilled && !hasRecord) return false;
-        if (!keyword) return true;
-
-        return (
-          String(item.year).includes(keyword) ||
-          item.service.toLowerCase().includes(keyword) ||
-          item.org.toLowerCase().includes(keyword) ||
-          item.person.toLowerCase().includes(keyword)
-        );
-      });
-
-      badge.textContent = `표시 ${filtered.length}개 연도`;
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="status-cell">조건에 일치하는 연도 기록이 없습니다.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = filtered.map(item => {
-        const hasRecord = Boolean(item.service || item.org || item.person);
-        return `
-          <tr class="${hasRecord ? 'has-record' : ''}">
-            <td class="col-year">${item.year}</td>
-            <td class="col-service">${escapeHtml(item.service)}</td>
-            <td class="col-org">${escapeHtml(item.org)}</td>
-            <td class="col-person">${escapeHtml(item.person)}</td>
-          </tr>
-        `;
-      }).join("");
-    }
-
     async function loadYearCalendar() {
+      const tbody = document.getElementById("calendarBody");
       const yearMap = new Map();
 
       try {
@@ -494,22 +313,22 @@
         console.error("Year Calendar CSV 로드 오류:", err);
       }
 
-      calendarData = [];
+      const rowsHtml = [];
       for (let y = START_YEAR; y <= END_YEAR; y++) {
         const entry = yearMap.get(y) || { service: "", org: "", person: "" };
-        calendarData.push({
-          year: y,
-          service: entry.service,
-          org: entry.org,
-          person: entry.person
-        });
+        const hasRecord = Boolean(entry.service || entry.org || entry.person);
+        rowsHtml.push(`
+          <tr class="${hasRecord ? 'has-record' : ''}">
+            <td class="col-year">${y}</td>
+            <td class="col-service">${escapeHtml(entry.service)}</td>
+            <td class="col-org">${escapeHtml(entry.org)}</td>
+            <td class="col-person">${escapeHtml(entry.person)}</td>
+          </tr>
+        `);
       }
 
-      renderTable();
+      tbody.innerHTML = rowsHtml.join("");
     }
-
-    document.getElementById("searchInput").addEventListener("input", renderTable);
-    document.getElementById("onlyFilledChk").addEventListener("change", renderTable);
 
     loadYearCalendar();
   </script>
