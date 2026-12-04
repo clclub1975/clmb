@@ -1,10 +1,10 @@
-<!-- v4.13: v4.12 코드 최적화 정리 및 전체 구조 정비 완료 -->
+<!-- v4.14: 구글 시트 CSV 기반 PW_flag 및 PW 연동 메인 페이지 접근 제어 구현 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>촛불회 50년사 아카이브 v4.13</title>
+    <title>촛불회 50년사 아카이브 v4.14</title>
     <style>
         :root {
             --primary-color: #8b0000;
@@ -15,7 +15,6 @@
             --card-bg: #ffffff;
             --border-color: #e9ecef;
         }
-
         body {
             font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Nanum Gothic', sans-serif;
             background-color: var(--bg-color);
@@ -28,7 +27,6 @@
             word-break: keep-all;
             word-wrap: break-word;
         }
-
         .dev-meta-bar {
             background-color: #1a252f;
             color: #f1c40f;
@@ -38,7 +36,6 @@
             font-family: monospace;
             border-bottom: 1px solid rgba(255,255,255,0.1);
         }
-
         header {
             background: linear-gradient(135deg, #2c3e50, #1a252f);
             color: white;
@@ -46,7 +43,6 @@
             padding: 50px 20px;
             box-shadow: inset 0 -3px 0 var(--primary-color);
         }
-
         .header-title-area {
             display: flex;
             align-items: center;
@@ -55,24 +51,20 @@
             flex-wrap: wrap;
             margin-bottom: 10px;
         }
-
         header h1 {
             font-size: 2.2rem;
             margin: 0;
             font-weight: 700;
             letter-spacing: -0.5px;
         }
-
         .header-title-area a {
             color: inherit;
             text-decoration: none;
             transition: opacity 0.2s ease;
         }
-
         .header-title-area a:hover {
             opacity: 0.8;
         }
-
         .version-tag {
             background-color: var(--primary-color);
             color: white;
@@ -81,20 +73,17 @@
             font-size: 0.85rem;
             font-weight: 600;
         }
-
         header p {
             font-size: 1.05rem;
             color: #bdc3c7;
             margin: 0;
         }
-
         main {
             max-width: 1000px;
             width: 90%;
             margin: -30px auto 40px auto;
             flex: 1;
         }
-
         .notice-card {
             background: var(--card-bg);
             border-radius: 12px;
@@ -105,18 +94,15 @@
             font-size: 0.95rem;
             line-height: 1.6;
         }
-
         .notice-card strong {
             color: var(--primary-color);
         }
-
         /* PC 및 모바일 환경 모두에서 3열(3x1) 그리드 레이아웃 고정 */
         .menu-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
-
         .menu-card {
             background: var(--card-bg);
             border-radius: 12px;
@@ -132,35 +118,29 @@
             justify-content: center;
             align-items: center;
         }
-
         .menu-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
             border-color: var(--primary-color);
         }
-
         .menu-card .icon {
             font-size: 2.5rem;
             margin-bottom: 15px;
         }
-
         .menu-card h2 {
             font-size: 1.2rem;
             margin: 0 0 8px 0;
             color: var(--text-main);
         }
-
         .menu-card p {
             font-size: 0.85rem;
             color: var(--text-muted);
             margin: 0;
             line-height: 1.4;
         }
-
         .mobile-br {
             display: none;
         }
-
         footer {
             text-align: center;
             padding: 30px;
@@ -169,50 +149,102 @@
             background-color: #ffffff;
             border-top: 1px solid var(--border-color);
         }
-
+        /* 패스워드 잠금 오버레이 */
+        #pw-lock-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 37, 47, 0.94);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 9999;
+        }
+        .pw-modal {
+            background: var(--card-bg);
+            color: var(--text-main);
+            width: 100%;
+            max-width: 380px;
+            border-radius: 14px;
+            padding: 28px 24px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+        .pw-modal h2 {
+            margin: 0 0 8px 0;
+            font-size: 1.3rem;
+            color: var(--text-main);
+        }
+        .pw-modal p {
+            margin: 0 0 18px 0;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .pw-modal input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        .pw-modal button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .pw-modal button:hover {
+            opacity: 0.92;
+        }
+        .pw-error {
+            min-height: 20px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
         @media (max-width: 768px) {
             header {
                 padding: 40px 15px;
             }
-
             header h1 {
                 font-size: 1.8rem;
             }
-
             .header-title-area {
                 flex-direction: column;
                 gap: 5px;
             }
-
             main {
                 width: 95%;
                 margin-top: -20px;
             }
-
             .menu-grid {
                 grid-template-columns: repeat(3, 1fr);
                 gap: 8px;
             }
-
             .menu-card {
                 padding: 16px 8px;
             }
-
             .menu-card .icon {
                 font-size: 1.8rem;
                 margin-bottom: 8px;
             }
-
             .menu-card h2 {
                 font-size: 0.95rem;
                 margin-bottom: 4px;
             }
-
             .menu-card p {
                 font-size: 0.72rem;
                 line-height: 1.3;
             }
-
             .mobile-br {
                 display: inline;
             }
@@ -220,15 +252,26 @@
     </style>
 </head>
 <body>
+    <div id="pw-lock-overlay" role="dialog" aria-modal="true" aria-labelledby="pw-title">
+        <div class="pw-modal">
+            <h2 id="pw-title">🔒 패스워드 확인</h2>
+            <p>촛불회 50년사 아카이브에 입장하려면 패스워드를 입력하세요.</p>
+            <form id="pw-form">
+                <input type="password" id="pw-input" placeholder="패스워드 입력" autocomplete="current-password" required>
+                <button type="submit">확인</button>
+            </form>
+            <div class="pw-error" id="pw-error"></div>
+        </div>
+    </div>
 
     <div class="dev-meta-bar">
-        <!-- v4.13: v4.12 코드 최적화 정리 및 전체 구조 정비 완료 -->
+        <!-- v4.14: 구글 시트 CSV 기반 PW_flag 및 PW 연동 메인 페이지 접근 제어 구현 -->
     </div>
 
     <header>
         <div class="header-title-area">
             <h1><a href="HOME2/process.html" title="작업 프로세스로 이동">🕯️</a> 촛불회 50년사 아카이브</h1>
-            <span class="version-tag">v4.13</span>
+            <span class="version-tag">v4.14</span>
         </div>
         <p>1975년부터 이어온 반세기의 기록과 기억을 담다</p>
     </header>
@@ -264,6 +307,114 @@
         &copy; 촛불회 50년사 편찬 위원회 All Rights Reserved.
     </footer>
 
+    <script>
+        (function() {
+            const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT1ek7qZSVVtHcr_27GWZ8oiSsQybkBevvucK1II8VLTXbRi2amgDO4-mEHO2Jcs1KVldc6OoYdhqos/pub?gid=0&single=true&output=csv";
+            const SESSION_KEY = "clmb_archive_unlocked";
+            const overlay = document.getElementById("pw-lock-overlay");
+            const form = document.getElementById("pw-form");
+            const input = document.getElementById("pw-input");
+            const errorEl = document.getElementById("pw-error");
+
+            function parseCsvRows(csvText) {
+                const rows = [];
+                let row = [];
+                let cell = "";
+                let inQuotes = false;
+
+                for (let i = 0; i < csvText.length; i++) {
+                    const ch = csvText[i];
+                    const next = csvText[i + 1];
+
+                    if (ch === '"') {
+                        if (inQuotes && next === '"') {
+                            cell += '"';
+                            i++;
+                        } else {
+                            inQuotes = !inQuotes;
+                        }
+                    } else if (ch === "," && !inQuotes) {
+                        row.push(cell.trim());
+                        cell = "";
+                    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+                        if (ch === "\r" && next === "\n") {
+                            i++;
+                        }
+                        row.push(cell.trim());
+                        if (row.some(function(v) { return v !== ""; })) {
+                            rows.push(row);
+                        }
+                        row = [];
+                        cell = "";
+                    } else {
+                        cell += ch;
+                    }
+                }
+
+                if (cell.length > 0 || row.length > 0) {
+                    row.push(cell.trim());
+                    if (row.some(function(v) { return v !== ""; })) {
+                        rows.push(row);
+                    }
+                }
+                return rows;
+            }
+
+            function extractConfig(rows) {
+                const config = {};
+                rows.forEach(function(r) {
+                    if (r.length >= 2 && r[0]) {
+                        const key = r[0].replace(/^\uFEFF/, "").trim();
+                        config[key] = r[1].trim();
+                    }
+                });
+                return config;
+            }
+
+            async function initAccessControl() {
+                try {
+                    const response = await fetch(SHEET_CSV_URL, { cache: "no-store" });
+                    if (!response.ok) {
+                        throw new Error("CSV 응답 오류");
+                    }
+                    const csvText = await response.text();
+                    const rows = parseCsvRows(csvText);
+                    const config = extractConfig(rows);
+                    const pwFlag = String(config["PW_flag"] || "0").trim();
+                    const expectedPw = String(config["PW"] || "").trim();
+
+                    if (pwFlag !== "1") {
+                        overlay.style.display = "none";
+                        return;
+                    }
+
+                    if (sessionStorage.getItem(SESSION_KEY) === "true") {
+                        overlay.style.display = "none";
+                        return;
+                    }
+
+                    overlay.style.display = "flex";
+                    input.focus();
+
+                    form.addEventListener("submit", function(event) {
+                        event.preventDefault();
+                        if (input.value.trim() === expectedPw && expectedPw !== "") {
+                            sessionStorage.setItem(SESSION_KEY, "true");
+                            overlay.style.display = "none";
+                            errorEl.textContent = "";
+                        } else {
+                            errorEl.textContent = "패스워드가 일치하지 않습니다.";
+                            input.select();
+                        }
+                    });
+                } catch (err) {
+                    overlay.style.display = "flex";
+                    errorEl.textContent = "패스워드 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+                }
+            }
+
+            initAccessControl();
+        })();
+    </script>
 </body>
 </html>
- 
